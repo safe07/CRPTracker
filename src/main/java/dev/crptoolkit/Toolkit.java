@@ -35,7 +35,7 @@ public final class Toolkit implements ClientModInitializer {
   String name="New character"; int maxHp=35,hp=35,ac=10,ap=2,sp=2,move=8,maxAp=2,maxSp=2,temp=0,pots=0,consumables=0;
   ArrayList<Widgets.Effect> timed=new ArrayList<>(); String statuses="None", armor="Boiled Leather", feats="", emotes="", training=""; int str=1,dex=0,intel=2; boolean spellblade; ArrayList<String> effects=new ArrayList<>();
  }
- static class Data { ArrayList<Widgets.Layout> layouts=new ArrayList<>(List.of(new Widgets.Layout(),new Widgets.Layout(),new Widgets.Layout())); int theme=0; boolean sounds=true,notifications=true,diceHud=true,rawDice=false; String rollPattern=""; ArrayList<Profile> profiles=new ArrayList<>(List.of(new Profile())); int selected=0; boolean hud=true, animations=true, initiativeHud=true, effectsHud=true, abilityHud=false; int opacity=220; int hudX=8,hudY=8; ArrayList<String> history=new ArrayList<>(); }
+ static class Data { ArrayList<Widgets.Layout> layouts=new ArrayList<>(List.of(new Widgets.Layout(),new Widgets.Layout(),new Widgets.Layout())); int theme=0; boolean sounds=true,notifications=true,diceHud=true,autoRoll=true,rawDice=false; String rollPattern=""; ArrayList<Profile> profiles=new ArrayList<>(List.of(new Profile())); int selected=0; boolean hud=true, animations=true, initiativeHud=true, effectsHud=true, abilityHud=false; int opacity=220; int hudX=8,hudY=8; ArrayList<String> history=new ArrayList<>(); }
  static Profile p(){return data.profiles.get(data.selected);}
  static void save(){try{Files.createDirectories(FILE.getParent());Path tmp=FILE.resolveSibling("crp-toolkit.tmp");Files.writeString(tmp,GSON.toJson(data));Files.move(tmp,FILE,StandardCopyOption.REPLACE_EXISTING);}catch(Exception e){System.err.println("CRP Toolkit save: "+e);}}
  static void load(){try{if(Files.exists(FILE)){Data d=GSON.fromJson(Files.readString(FILE),Data.class);if(d!=null&&d.profiles!=null&&!d.profiles.isEmpty()){data=d;data.selected=Math.clamp(data.selected,0,data.profiles.size()-1);}}}catch(Exception e){System.err.println("CRP Toolkit load: "+e);}}
@@ -56,6 +56,7 @@ public final class Toolkit implements ClientModInitializer {
    x=nx;z=nz;
   });
   net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register((message,overlay)->{if(!overlay)Widgets.chat(message.getString());});
+  net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.CHAT.register((message,signedMessage,sender,params,receptionTimestamp)->Widgets.chat(message.getString()));
   HudRenderCallback.EVENT.register((ctx,tick)->{MinecraftClient c=MinecraftClient.getInstance();if(data.hud&&c.player!=null&&!c.options.hudHidden&&!(c.currentScreen instanceof ChatScreen))drawHud(ctx,c);});
  }
  static float visualHp=-1; static int previousHp=-1, previousAp=-1, previousSp=-1; static long hpChanged, apChanged, spChanged; static String visualName="";
@@ -120,7 +121,7 @@ public final class Toolkit implements ClientModInitializer {
    if(page==6){entry=field(l,t,"Bleeding: 2");t+=24;btn("Add timed effect",l,t,145,()->{try{Widgets.addEffect(entry.getText());notice="Effect added";}catch(Exception e){notice="Use Name: turns";}});btn("Clear effects",l+155,t,145,()->{p().timed.clear();save();});t+=24;
     btn("Theme: "+data.theme,l,t,95,()->{data.theme=(data.theme+1)%3;save();refresh();});btn("Sound: "+data.sounds,l+102,t,95,()->{data.sounds=!data.sounds;save();refresh();});btn("Notices: "+data.notifications,l+204,t,95,()->{data.notifications=!data.notifications;save();refresh();});t+=24;
     btn("Test D20",l,t,95,()->{Widgets.roll(20,20,true);notice="Close menu to see test";});btn("Dice: "+data.diceHud,l+102,t,95,()->{data.diceHud=!data.diceHud;save();refresh();});btn("Reset widgets",l+204,t,95,()->{data.layouts=new ArrayList<>(List.of(new Widgets.Layout(),new Widgets.Layout(),new Widgets.Layout()));save();});t+=24;
-    TextFieldWidget regex=field(l,t,data.rollPattern);t+=24;btn("Save roll regex",l,t,145,()->{try{java.util.regex.Pattern.compile(regex.getText());data.rollPattern=regex.getText();save();notice="Saved regex";}catch(Exception e){notice="Invalid regex";}});btn("Raw die: "+data.rawDice,l+155,t,145,()->{data.rawDice=!data.rawDice;save();refresh();});t+=24;
+    TextFieldWidget regex=field(l,t,data.rollPattern);t+=24;btn("Save roll regex",l,t,145,()->{try{java.util.regex.Pattern.compile(regex.getText());data.rollPattern=regex.getText();save();notice="Saved regex";}catch(Exception e){notice="Invalid regex";}});btn("Auto rolls: "+data.autoRoll,l+155,t,145,()->{data.autoRoll=!data.autoRoll;save();refresh();});t+=24;
     btn("Set selected CD",l,t,145,()->{try{Widgets.cooldowns.put(Widgets.selected,Math.max(0,Integer.parseInt(entry.getText())));notice="Cooldown set";}catch(Exception e){notice="Enter turns in top field";}});btn("Clear cooldowns",l+155,t,145,()->Widgets.cooldowns.clear());}
 
   }

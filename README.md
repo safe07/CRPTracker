@@ -17,3 +17,9 @@ Compact gold-bordered HUD, original pixel glyphs, centered icon/text buttons, in
 
 ## 0.4.0 visual widgets
 Open chat to drag auxiliary widgets by their header or resize their width using the bottom-right grip. Enable them in Tools. Visual tab: add effects as `Bleeding: 2`, manually set selected ability cooldown by entering a number in the top field, cycle themes, toggle sound/notices/dice, and test a D20. Click an ability widget cell to open its reference. Timers advance on local turn starts after round one; manually correct unusual timing. Dice chat matching is disabled by default until actual server output is known. Advanced users can enter a Java regex with named groups `sides` and `result` for raw single-die results; raw-die toggle enables natural 1/20 labels. No commands or rolls are sent. Dice visualization is a cycling numeral panel, not a 3D physics die. Main HUD retains existing positioning controls and fixed width. No compilation or in-game testing performed here.
+
+## 0.4.1 TallTalesRP roll integration
+Built-in parser for `Kaito Yamamoto rolls a 12/20 (11+1 dexterity).` Displays raw 11, modifier +1 and total 12/20. Automatic roll display can be disabled in Visual settings. All matching visible chat rolls are displayed; no commands are sent. Unmodified messages are provisionally recognized but do not trigger natural critical effects. The animated polygon is a 2D faceted die, not a physical 3D model. Multi-dice formats and RP variants need actual server samples. Existing custom regex remains a fallback.
+
+## 0.4.2
+Multi-die chat parsing and separate animated 2D dice. Bare rolls assume a single die; multi-die rolls require the breakdown. Up to six dice displayed. RP suffix cannot be distinguished from chat alone.
