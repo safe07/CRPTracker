@@ -21,5 +21,8 @@ Open chat to drag auxiliary widgets by their header or resize their width using 
 ## 0.4.1 TallTalesRP roll integration
 Built-in parser for `Kaito Yamamoto rolls a 12/20 (11+1 dexterity).` Displays raw 11, modifier +1 and total 12/20. Automatic roll display can be disabled in Visual settings. All matching visible chat rolls are displayed; no commands are sent. Unmodified messages are provisionally recognized but do not trigger natural critical effects. The animated polygon is a 2D faceted die, not a physical 3D model. Multi-dice formats and RP variants need actual server samples. Existing custom regex remains a fallback.
 
-## 0.4.2
+## 0.4.3
 Multi-die chat parsing and separate animated 2D dice. Bare rolls assume a single die; multi-die rolls require the breakdown. Up to six dice displayed. RP suffix cannot be distinguished from chat alone.
+
+### Single-player roll testing (0.4.3)
+In a local world, type `/roll 1d20`, `/roll 2d6`, `/roll 1d8 intelligence`, or `/roll 1d20 dexterity rp`. The client generates a local random result using the selected profile's stored STR/DEX/INT and feeds the existing animation parser. No cheats required. Remote multiplayer commands are unchanged. This is a local simulation, not an authoritative server roll. The `rp` suffix is accepted but does not alter the simulation. Enable automatic roll detection and the dice HUD to see animations. Command autocomplete is not included.
