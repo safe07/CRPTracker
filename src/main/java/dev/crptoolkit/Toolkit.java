@@ -55,15 +55,7 @@ public final class Toolkit implements ClientModInitializer {
    if(combat&&tracking&&!paused){if(anchored){double delta=Math.hypot(nx-x,nz-z);if(delta>3){paused=true;anchored=false;}else used+=delta;}if(!paused)anchored=true;}else anchored=false;
    x=nx;z=nz;
   });
-  net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents.ALLOW_COMMAND.register(command->{
-   MinecraftClient c=MinecraftClient.getInstance();
-   if(!c.isInSingleplayer()||c.getServer()==null||!LocalRoll.matches(command))return true;
-   try{Profile profile=p();String name=profile.name.equals("New character")&&c.player!=null?c.player.getName().getString():profile.name;
-    String line=LocalRoll.generate(command,name,profile.str,profile.dex,profile.intel,java.util.concurrent.ThreadLocalRandom.current());
-    c.inGameHud.getChatHud().addMessage(Text.literal(line));Widgets.chat(line);
-   }catch(IllegalArgumentException e){c.inGameHud.getChatHud().addMessage(Text.literal("CRP Toolkit: "+e.getMessage()));}
-   return false;
-  });
+  RegisteredRoll.register();
   net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register((message,overlay)->{if(!overlay)Widgets.chat(message.getString());});
   net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.CHAT.register((message,signedMessage,sender,params,receptionTimestamp)->Widgets.chat(message.getString()));
   HudRenderCallback.EVENT.register((ctx,tick)->{MinecraftClient c=MinecraftClient.getInstance();if(data.hud&&c.player!=null&&!c.options.hudHidden&&!(c.currentScreen instanceof ChatScreen))drawHud(ctx,c);});

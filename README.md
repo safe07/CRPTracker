@@ -26,3 +26,6 @@ Multi-die chat parsing and separate animated 2D dice. Bare rolls assume a single
 
 ### Single-player roll testing (0.4.3)
 In a local world, type `/roll 1d20`, `/roll 2d6`, `/roll 1d8 intelligence`, or `/roll 1d20 dexterity rp`. The client generates a local random result using the selected profile's stored STR/DEX/INT and feeds the existing animation parser. No cheats required. Remote multiplayer commands are unchanged. This is a local simulation, not an authoritative server roll. The `rp` suffix is accepted but does not alter the simulation. Enable automatic roll detection and the dice HUD to see animations. Command autocomplete is not included.
+
+### Registered single-player command (0.4.4)
+`/roll` is now registered with Brigadier on the integrated server, with dice suggestions, skill literals and optional `rp`. No client command interception remains. The local host's profile supplies modifiers; LAN guests cannot use the host's profile. Feedback goes through the server chat path and the existing receive-message animation listener. Reopen the world after updating to receive the command tree. Invalid dice expressions are rejected at execution. No cheats required. Remote servers are untouched. Full Fabric build and in-game command registration remain untested here.

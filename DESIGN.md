@@ -105,3 +105,5 @@ Read all relevant tabs, not just introductions. Rules can change; keep the rules
 
 ## 10. First task for the next AI
 Use this brief to help me create the actual mod. Confirm the Minecraft version and loader first, then propose the project structure and implement V1 in small testable steps. Prioritize a working in-game HUD and manual combat session before attempting advanced parsing or world overlays. Ask for real chat examples and combat card formatting when implementing those features. This is a design handoff, not existing source code.
+
+0.4.4: Integrated-server Brigadier registration replaces local outgoing command interception. Suggestions for common dice, skills and rp; local host only. Server feedback feeds existing chat parser. No multiplayer command override.
