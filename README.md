@@ -1,3 +1,7 @@
+# V0.4.5 — HUD visibility
+
+Open chat and click CRP HUD: ON/OFF at the top right. When off, all CRP widgets and dice overlays are hidden, and no toggle is visible outside chat. Visibility is saved globally. Combat tracking and roll processing continue unchanged; pause or end combat separately if desired.
+
 # CRP Toolkit 0.1.0 — Fabric Minecraft 1.21.8
 Experimental V1 source, not a tested binary. Java 21 required. Install Fabric Loader and Fabric API for 1.21.8.
 

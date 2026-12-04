@@ -46,8 +46,8 @@ public final class Toolkit implements ClientModInitializer {
  static String card(){Profile p=p();return p.name+" | HP "+p.hp+"/"+p.maxHp+" | Temp HP "+p.temp+" | AC "+p.ac+" | AP "+p.ap+" | SP "+p.sp+" | Movement "+p.move+" | Pots "+p.pots+"/3 | Consumables "+p.consumables+"/4 | Statuses: "+p.statuses;}
  @Override public void onInitializeClient(){load();
   ScreenEvents.AFTER_INIT.register((client,screen,w,h)->{if(screen instanceof ChatScreen){
-   ScreenEvents.afterRender(screen).register((scr,g,mx,my,delta)->{if(data.hud)drawHud(g,client);});
-   ScreenMouseEvents.allowMouseClick(screen).register((scr,mx,my,button)->{if(button!=0||!data.hud)return true;int l=left(client),t=top(client);if(Widgets.click(client,mx,my))return false;if(mx<l||mx>=l+HUD_W||my<t+BUTTON_Y||my>=t+HUD_H)return true;int col=(int)(mx-l)/(HUD_W/2), row=(int)(my-t-BUTTON_Y)/BUTTON_STEP;int bx=l+col*(HUD_W/2), by=t+BUTTON_Y+row*BUTTON_STEP;if(mx<bx+4||mx>=bx+HUD_W/2-4||my>=by+17)return true;int slot=row*2+col;switch(slot){case 0->client.setScreen(new Panel());case 1->{if(!combat){combat=true;round=1;startTurn();}else if(tracking){tracking=false;anchored=false;log("End turn");}else{round++;startTurn();}}case 2->{paused=!paused;anchored=false;}case 3->client.keyboard.setClipboard(card());}return false;});
+   ScreenEvents.afterRender(screen).register((scr,g,mx,my,delta)->{if(client.player!=null){if(data.hud)drawHud(g,client);drawVisibility(g,client);}});
+   ScreenMouseEvents.allowMouseClick(screen).register((scr,mx,my,button)->{if(button!=0||client.player==null)return true;if(visibilityHit(client,mx,my)){data.hud=!data.hud;Widgets.drag=-1;save();return false;}if(!data.hud)return true;int l=left(client),t=top(client);if(Widgets.click(client,mx,my))return false;if(mx<l||mx>=l+HUD_W||my<t+BUTTON_Y||my>=t+HUD_H)return true;int col=(int)(mx-l)/(HUD_W/2), row=(int)(my-t-BUTTON_Y)/BUTTON_STEP;int bx=l+col*(HUD_W/2), by=t+BUTTON_Y+row*BUTTON_STEP;if(mx<bx+4||mx>=bx+HUD_W/2-4||my>=by+17)return true;int slot=row*2+col;switch(slot){case 0->client.setScreen(new Panel());case 1->{if(!combat){combat=true;round=1;startTurn();}else if(tracking){tracking=false;anchored=false;log("End turn");}else{round++;startTurn();}}case 2->{paused=!paused;anchored=false;}case 3->client.keyboard.setClipboard(card());}return false;});
   }});
   ClientTickEvents.END_CLIENT_TICK.register(c->{
    Widgets.tick(c);if(c.player==null){endCombat();return;}
@@ -60,6 +60,10 @@ public final class Toolkit implements ClientModInitializer {
   net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.CHAT.register((message,signedMessage,sender,params,receptionTimestamp)->Widgets.chat(message.getString()));
   HudRenderCallback.EVENT.register((ctx,tick)->{MinecraftClient c=MinecraftClient.getInstance();if(data.hud&&c.player!=null&&!c.options.hudHidden&&!(c.currentScreen instanceof ChatScreen))drawHud(ctx,c);});
  }
+ static final int VIS_W=86,VIS_H=18;
+ static int visibilityX(MinecraftClient c){return Math.max(0,c.getWindow().getScaledWidth()-VIS_W-6);}
+ static boolean visibilityHit(MinecraftClient c,double mx,double my){int x=visibilityX(c);return mx>=x&&mx<x+VIS_W&&my>=6&&my<6+VIS_H;}
+ static void drawVisibility(DrawContext g,MinecraftClient c){int x=visibilityX(c);g.fill(x,6,x+VIS_W,6+VIS_H,0xEE17151B);border(g,x,6,VIS_W,VIS_H,Widgets.theme());pair(g,c,"swords",data.hud?"CRP HUD: ON":"CRP HUD: OFF",x+VIS_W/2,15,data.hud?GREEN:MUTED);}
  static float visualHp=-1; static int previousHp=-1, previousAp=-1, previousSp=-1; static long hpChanged, apChanged, spChanged; static String visualName="";
  static final int GOLD=0xFFD2B78B, MUTED=0xFFAAA2A0, RED=0xFFE18A91, PURPLE=0xFFB49BE8, GREEN=0xFF93C5AB;
  static void label(DrawContext g,MinecraftClient c,String text,int x,int y,int color){g.drawTextWithShadow(c.textRenderer,text,x,y,color);}
